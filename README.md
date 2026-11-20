@@ -49,4 +49,8 @@ CC BY 4.0 unless stated, and written for people who actually run jobs.
 
 Contributions and corrections are welcome as issues or pull requests on any repository.
 
+## Related on constructelligence.co
+
+- [open-source page](https://constructelligence.co/open-source/)
+
 [constructelligence.co](https://constructelligence.co)
