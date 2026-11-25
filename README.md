@@ -38,6 +38,7 @@ CC BY 4.0 unless stated, and written for people who actually run jobs.
 | [**revit-mcp**](https://github.com/constructelligence-lab/revit-mcp) | Autodesk Revit for Claude, Cursor and any MCP client: read the model, photoreal renders and turntables via Blender, PDF/IFC/glTF export. Read-only until you allow writes. |
 | [**constructbench**](https://github.com/constructelligence-lab/constructbench) | An open benchmark of AI models on construction work: 77 generated task families in 17 domains, strict grading, honest error bars. |
 | [**open-source-construction-tools**](https://github.com/constructelligence-lab/open-source-construction-tools) | 95 verified open source projects for BIM, IFC, CAD, scheduling and site work, each with an honest caveat. |
+| [**awesome-construction-takeoff-and-estimating-ai**](https://github.com/constructelligence-lab/awesome-construction-takeoff-and-estimating-ai) | 44 verified open source projects for takeoff, estimating and bills of quantities, each with an honest caveat. |
 
 ### Where to start
 
