@@ -36,6 +36,7 @@ CC BY 4.0 unless stated, and written for people who actually run jobs.
 | [**construction-agent-skills**](https://github.com/constructelligence-lab/construction-agent-skills) | 28 installable agent skills for Claude Code and any agent that reads SKILL.md. |
 | [**construction-prompts**](https://github.com/constructelligence-lab/construction-prompts) | 28 prompts for ChatGPT, Claude and Gemini, each with guardrails and follow-ups. |
 | [**revit-mcp**](https://github.com/constructelligence-lab/revit-mcp) | Autodesk Revit for Claude, Cursor and any MCP client: read the model, photoreal renders and turntables via Blender, PDF/IFC/glTF export. Read-only until you allow writes. |
+| [**bim2data**](https://github.com/constructelligence-lab/bim2data) | Convert IFC, DXF and DWG to Excel, CSV, JSON, SQLite and GLB, with quantity take-off, cost estimates, QC, IDS checks and model diff. Includes an MCP server. |
 | [**constructbench**](https://github.com/constructelligence-lab/constructbench) | An open benchmark of AI models on construction work: 77 generated task families in 17 domains, strict grading, honest error bars. |
 | [**open-source-construction-tools**](https://github.com/constructelligence-lab/open-source-construction-tools) | 95 verified open source projects for BIM, IFC, CAD, scheduling and site work, each with an honest caveat. |
 | [**awesome-construction-takeoff-and-estimating-ai**](https://github.com/constructelligence-lab/awesome-construction-takeoff-and-estimating-ai) | 44 verified open source projects for takeoff, estimating and bills of quantities, each with an honest caveat. |
@@ -47,6 +48,7 @@ CC BY 4.0 unless stated, and written for people who actually run jobs.
 - **Controllers and PMs moving systems:** [construction data migration](https://github.com/constructelligence-lab/construction-data-migration).
 - **Setting up cost codes or a data model:** [construction-data](https://github.com/constructelligence-lab/construction-data).
 - **Building your own tools:** [open source construction tools](https://github.com/constructelligence-lab/open-source-construction-tools) the [construction MCP server](https://github.com/constructelligence-lab/construction-mcp) and the [Revit MCP server](https://github.com/constructelligence-lab/revit-mcp).
+- **Getting data out of BIM models and drawings:** [bim2data](https://github.com/constructelligence-lab/bim2data) turns IFC, DXF and DWG into spreadsheets, databases and take-offs.
 
 Contributions and corrections are welcome as issues or pull requests on any repository.
 
