@@ -10,7 +10,7 @@ CC BY 4.0 unless stated, and written for people who actually run jobs.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/family-dark.svg">
-    <img src="assets/family-light.svg" alt="The Constructelligence open source family: two guides, two records and data sets, four AI tools and skill sets, and a list of open source construction tools" width="100%">
+    <img src="assets/family-light.svg" alt="The Constructelligence open source family: guides, data and records, tools to build with, AI helpers, and lists to find more open source" width="100%">
   </picture>
 </p>
 
