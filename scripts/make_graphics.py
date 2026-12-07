@@ -80,7 +80,8 @@ class Canvas:
         self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" {attrs}/>')
 
     def card(self, x, y, w, h, r=20, fill=None):
-        self.rect(x, y, w, h, r, fill=fill, stroke=self.t["edge"], shadow=True)
+        # Default cards: soft vertical fill and a gradient hairline (lit top edge in dark mode).
+        self.rect(x, y, w, h, r, fill=fill or "url(#cf)", stroke="url(#ce)", shadow=True)
 
     def dot(self, cx, cy, r, color):
         self.add(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{color}"/>')
@@ -122,23 +123,40 @@ class Canvas:
 
     # output -------------------------------------------------------------------------------------------------
     def svg(self) -> str:
-        t = self.t
+        t, dark = self.t, self.name == "dark"
+        # kit v2: layered shadow, gradient card fill and hairline, faint two-colour glow behind everything.
+        a1, a2 = (0.55, 0.6) if dark else (0.075, 0.06)
+        glow = (0.2, 0.12) if dark else (0.07, 0.05)
+        card_top, card_bot = (("#323234", "#28282a") if dark else ("#ffffff", "#fcfcfd"))
+        edge_top, edge_bot = (("#5a5a5e", "#323234") if dark else ("#e3e3e8", "#d6d6dc"))
         head = (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" width="{self.w}" height="{self.h}" role="img" aria-labelledby="t d">'
             f'<title id="t">{esc(self.title)}</title><desc id="d">{esc(self.desc)}</desc>'
             f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t["bg0"]}"/><stop offset="1" stop-color="{t["bg1"]}"/></linearGradient>'
-            f'<filter id="sh" x="-8%" y="-8%" width="116%" height="128%"><feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#000" flood-opacity="{t["shadow"]}"/></filter>'
+            f'<radialGradient id="g1" cx="0.12" cy="0" r="0.75"><stop offset="0" stop-color="{t["blue"]}" stop-opacity="{glow[0]}"/><stop offset="1" stop-color="{t["blue"]}" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="g2" cx="0.95" cy="0.05" r="0.6"><stop offset="0" stop-color="{t["purple"]}" stop-opacity="{glow[1]}"/><stop offset="1" stop-color="{t["purple"]}" stop-opacity="0"/></radialGradient>'
+            f'<linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{card_top}"/><stop offset="1" stop-color="{card_bot}"/></linearGradient>'
+            f'<linearGradient id="ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{edge_top}"/><stop offset="1" stop-color="{edge_bot}"/></linearGradient>'
+            f'<filter id="sh" x="-10%" y="-12%" width="120%" height="140%">'
+            f'<feGaussianBlur in="SourceAlpha" stdDeviation="14" result="b1"/><feOffset in="b1" dy="10" result="o1"/>'
+            f'<feComponentTransfer in="o1" result="s1"><feFuncA type="linear" slope="{a1}"/></feComponentTransfer>'
+            f'<feGaussianBlur in="SourceAlpha" stdDeviation="1" result="b2"/><feOffset in="b2" dy="1" result="o2"/>'
+            f'<feComponentTransfer in="o2" result="s2"><feFuncA type="linear" slope="{a2}"/></feComponentTransfer>'
+            f'<feMerge><feMergeNode in="s1"/><feMergeNode in="s2"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
             + "".join(self.defs)
             + "</defs>"
             f'<rect width="{self.w}" height="{self.h}" rx="{self.radius}" fill="url(#bg)"/>'
+            f'<rect width="{self.w}" height="{self.h}" rx="{self.radius}" fill="url(#g1)"/>'
+            f'<rect width="{self.w}" height="{self.h}" rx="{self.radius}" fill="url(#g2)"/>'
             f'<rect x=".5" y=".5" width="{self.w - 1}" height="{self.h - 1}" rx="{self.radius}" fill="none" stroke="{t["edge"]}"/>'
         )
         return head + "".join(self.parts) + "</svg>\n"
 
 
 def header(c: Canvas, title: str, subtitle: str, x=56, y=82, size=40):
-    c.text(x, y, title, size, 700, c.t["text"], spacing=-0.5)
-    c.text(x, y + 34, subtitle, 18, 400, c.t["sub"])
+    # Display type: tight tracking on the title, as Apple sets large headlines.
+    c.text(x, y, title, size, 700, c.t["text"], spacing=round(-size * 0.022, 2))
+    c.text(x, y + 34, subtitle, 18, 400, c.t["sub"], spacing=-0.1)
 
 
 def build(out: Path, name: str, make, *args):
@@ -164,33 +182,55 @@ def ink(c, color):
     return color
 
 
+COLUMNS = [
+    ("Learn", "blue", [
+        ("AI in construction", "What works, what data|you need, a 90-day plan"),
+        ("Data migration", "Move systems without|losing a cent")]),
+    ("Data and records", "green", [
+        ("Construction data", "Cost codes, units, waste|factors, glossary"),
+        ("Project records", "RFIs, submittals, change|events, daily logs")]),
+    ("Build with", "indigo", [
+        ("bim2data", "IFC, DXF, DWG to Excel,|SQL, take-off, estimates"),
+        ("revit-mcp", "Revit for any AI client:|renders, safe edits"),
+        ("construction-mcp", "Offline MCP: CPM, pay|apps, calculators")]),
+    ("Work with AI", "purple", [
+        ("Agent skills", "46 skills for Claude|Code, Codex, Cursor"),
+        ("Prompts", "28 prompts for ChatGPT,|Claude and Gemini"),
+        ("ConstructBench", "Open benchmark of AI|on construction work")]),
+    ("Find more", "orange", [
+        ("Open source tools", "106 verified tools,|each with a caveat"),
+        ("Takeoff AI", "44 projects for takeoff|and estimating, verified"),
+        ("MCP servers", "Verified MCP servers for|Revit, IFC, Procore")]),
+]
+
+
 def make_ecosystem(theme):
-    W, H = 1200, 560
+    W, H = 1200, 640
+    n = sum(len(r) for _, _, r in COLUMNS)
     c = Canvas(W, H, theme, "The Constructelligence open source family",
-               "Nine repositories: two guides, two records and data sets, four AI tools and skill sets, and a curated list of open source construction software. All free to use.")
+               f"{n} open source repositories in five groups: "
+               + "; ".join(f"{g}: " + ", ".join(t for t, _ in r) for g, _, r in COLUMNS) + ".")
     t = c.t
-    c.text(56, 84, "Open source for people who run jobs", 40, 700, spacing=-0.7)
-    c.text(56, 118, "Guides, data, prompts, skills and tools. Free, and honest about their limits.", 18, 400, t["sub"])
-    items = [
-        ("GUIDE", "blue", "ai-in-construction", "What works, what your data needs, a 90-day plan"),
-        ("GUIDE", "blue", "construction-data-migration", "Move between systems without losing a cent"),
-        ("FIND MORE", "orange", "open-source-construction-tools", "105 verified open source tools, with caveats"),
-        ("RECORDS", "green", "construction-project-records", "RFIs, submittals, change events and daily logs"),
-        ("DATA", "green", "construction-data", "Cost codes, units, waste factors, glossary"),
-        ("AI TOOL", "purple", "construction-mcp", "Offline MCP server: CPM, pay apps, calculators"),
-        ("AI TOOL", "purple", "revit-mcp", "Revit for Claude: renders, export, safe edits"),
-        ("AI SKILLS", "purple", "construction-agent-skills", "28 installable skills for agents"),
-        ("AI PROMPTS", "purple", "construction-prompts", "28 prompts for ChatGPT, Claude and Gemini"),
-    ]
-    cw, ch, gap, x0, y0 = 352, 104, 16, 56, 160
-    for i, (kind, col, repo, desc) in enumerate(items):
-        r, k = divmod(i, 3)
-        x, y = x0 + k * (cw + gap), y0 + r * (ch + gap)
-        c.card(x, y, cw, ch, 20)
-        c.dot(x + 26, y + 30, 5, t[col])
-        c.text(x + 40, y + 34, kind, 12, 700, ink(c, t[col]), spacing=1)
-        c.text(x + 24, y + 62, repo, 15, 700, t["text"], mono=True)
-        c.text(x + 24, y + 86, desc, 13.5, 400, t["sub"])
+    header(c, "Open source for people who run jobs",
+           "Guides, data, tools, prompts and skills. Free, and honest about their limits.", y=84)
+    w, gap = 206, 14
+    x0 = (W - (5 * w + 4 * gap)) / 2
+    for i, (group, col, repos) in enumerate(COLUMNS):
+        x = x0 + i * (w + gap)
+        # column head: a gradient glyph carrying the count, then the group name
+        gid = f"gl{i}"
+        c.defs.append(f'<linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{t[col]}" stop-opacity=".75"/>'
+                      f'<stop offset="1" stop-color="{t[col]}"/></linearGradient>')
+        c.rect(x, 156, 30, 30, 9, fill=f"url(#{gid})")
+        c.text(x + 15, 176, str(len(repos)), 14, 700, "#ffffff", "middle")
+        c.text(x + 42, 176, group, 15, 650, t["text"], spacing=-0.2)
+        for j, (title, desc) in enumerate(repos):
+            y = 204 + j * 124
+            c.card(x, y, w, 112, 18)
+            c.rect(x + 18, y + 20, 22, 4, 2, fill=t[col])
+            c.text(x + 18, y + 50, title, 16, 650, t["text"], spacing=-0.25)
+            c.lines(x + 18, y + 74, desc.split("|"), 12.5, 400, t["sub"], lh=1.45)
+    c.pill(W / 2, 584, f"{n} repositories · MIT or CC BY 4.0 · every one states its limits", t["sub"], 13, 500, pad=16, h=32, anchor="middle")
     return c
 
 
